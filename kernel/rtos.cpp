@@ -61,7 +61,7 @@ int Kernel::createPeriodicTask(Task::TaskFunc func, uint32_t priority, uint32_t 
 
 void Kernel::delay(uint32_t milliseconds)
 {
-    std::this_thread::sleep_for(std::chrono::milliseconds(milliseconds));
+    scheduler.delayCurrentTask(milliseconds);
 }
 
 void Kernel::run(int maxIterations)

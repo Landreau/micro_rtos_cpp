@@ -23,7 +23,7 @@ public:
     int createPeriodicTask(Task::TaskFunc func, uint32_t priority, uint32_t periodMs);
 
     // Délai (ms) - bloquer la tâche courante
-    static void delay(uint32_t milliseconds);
+    void delay(uint32_t milliseconds);
 
     // Obtenir le Mutex global pour synchronisation
     Mutex &getMutex() { return globalMutex; }

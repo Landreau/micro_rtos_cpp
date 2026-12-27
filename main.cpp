@@ -35,9 +35,22 @@ void periodic_task()
 //  TÂCHE AVEC DÉLAI
 void delayed_task()
 {
-    std::cout << "  [DELAYED] Avant délai" << std::endl;
-    Kernel::delay(100);
-    std::cout << "  [DELAYED] Après délai" << std::endl;
+    static int etape = 0;
+
+    if (etape == 0)
+    {
+        std::cout << "  [DELAYED] Avant delai" << std::endl;
+        etape = 1;
+        globalKernel->delay(100);
+        return;
+    }
+
+    std::cout << "  [DELAYED] Apres delai" << std::endl;
+}
+
+void autre_task()
+{
+    std::cout << "  [AUTRE] Je tourne pendant le delai" << std::endl;
 }
 
 //  TÂCHE AVEC MUTEX
@@ -152,8 +165,9 @@ int main()
     Kernel kernel3;
     globalKernel = &kernel3;
 
-    kernel3.createTask(delayed_task, 1);
-    kernel3.run(5);
+    kernel3.createTask(delayed_task, 2);
+    kernel3.createTask(autre_task, 1);
+    kernel3.run(500);
 
     //  TEST 4: Mutex
     std::cout << "\n[TEST 4] Mutex (synchronisation)" << std::endl;

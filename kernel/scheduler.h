@@ -36,6 +36,8 @@ public:
     // Exécuter une itération du scheduler
     void runOnce();
 
+    void delayCurrentTask(uint32_t ms);
+
     // Vérification, si des tâches sont prêtes
     bool hasReadyTasks() const;
 

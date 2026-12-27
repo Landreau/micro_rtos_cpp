@@ -1,4 +1,5 @@
 #include "scheduler.h"
+#include "task.h"
 #include <iostream>
 #include <algorithm>
 
@@ -81,6 +82,12 @@ void Scheduler::updatePeriodicTasks()
     }
 }
 
+void Scheduler::delayCurrentTask(uint32_t ms)
+{
+    if (currentTask)
+        currentTask->setDelay(ms);
+}
+
 void Scheduler::runOnce()
 {
     updateDelayedTasks();
@@ -104,7 +111,11 @@ void Scheduler::runOnce()
 
     task->execute();
 
-    if (task->isPeriodic())
+    if(task->getState() == TaskState::DELAYED){
+        delayedTasks.push_back(task);
+    }
+
+    else if (task->isPeriodic())
     {
         task->updateNextWakeup();
         task->setState(TaskState::WAITING);
