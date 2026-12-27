@@ -3,6 +3,7 @@
 #include <iostream>
 #include <iomanip>
 #include <ctime>
+#include "ia_task.h"
 
 // CAPTEURS GLOBAUX
 TemperatureSensor tempSensor(22.0f, 1.5f);
@@ -22,6 +23,8 @@ uint32_t messagesReceived = 0;
 void temperature_sensor_task()
 {
     SensorData data = tempSensor.read(sensorReadCount++);
+    static int mesures = 0;
+    if (++mesures % 5 == 0) data.value += 15.0f;
 
     // Créer un message pour envoyer les données
     Message msg;
@@ -32,6 +35,8 @@ void temperature_sensor_task()
     // Copier les données dans le message
     msg.dataSize = sizeof(SensorData);
     std::memcpy(msg.data, &data, sizeof(SensorData));
+    
+    fileIA.send(msg);
 
     // Envoyer le message
     if (globalKernel->getMessageQueue().send(msg))
@@ -187,6 +192,8 @@ void stats_task()
 
 int main()
 {
+    mlpack::Load("arbre.bin", arbre, mlpack::Fatal);
+
     std::cout << "\n  ╔════════════════════════════════════════════╗" << std::endl;
     std::cout << "  ║  Micro-RTOS - Simulateur de Capteurs       ║" << std::endl;
     std::cout << "  ║  (Système IoT Intelligent)                 ║" << std::endl;
@@ -212,7 +219,7 @@ int main()
 
     // Créer les tâches PRODUCTEURS (capteurs)
     // 4 capteurs + 3 consommateurs = 7 taches au total
-    kernel.setExpectedTasks(7);
+    kernel.setExpectedTasks(8);
 
     std::cout << "[KERNEL] Creation des capteurs...\n"
               << std::endl;
@@ -226,11 +233,12 @@ int main()
     kernel.createPeriodicTask(logger_task, 2, 100);
     kernel.createPeriodicTask(controller_task, 2, 100);
     kernel.createPeriodicTask(stats_task, 1, 500);
+    kernel.createPeriodicTask(ia_task, 2, 100);
 
     std::cout << "[KERNEL] Demarrage du systeme..." << std::endl;
 
     // Lancement le kernel
-    kernel.run(200);
+    kernel.run(2000);
 
     std::cout << "\n════════════════════════════════════════════" << std::endl;
     std::cout << "\nRESULTATS FINAUX:" << std::endl;
