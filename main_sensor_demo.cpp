@@ -13,6 +13,7 @@ MotionSensor motionSensor;
 
 // Kernel global
 Kernel *globalKernel = nullptr;
+MessageQueue fileControle;
 
 // Compteurs
 uint32_t sensorReadCount = 0;
@@ -37,6 +38,7 @@ void temperature_sensor_task()
     std::memcpy(msg.data, &data, sizeof(SensorData));
     
     fileIA.send(msg);
+    fileControle.send(msg);
 
     // Envoyer le message
     if (globalKernel->getMessageQueue().send(msg))
@@ -58,6 +60,7 @@ void humidity_sensor_task()
     msg.messageType = 101;
     msg.dataSize = sizeof(SensorData);
     std::memcpy(msg.data, &data, sizeof(SensorData));
+    fileControle.send(msg);
 
     if (globalKernel->getMessageQueue().send(msg))
     {
@@ -78,6 +81,7 @@ void light_sensor_task()
     msg.messageType = 102; // Type: luminosité
     msg.dataSize = sizeof(SensorData);
     std::memcpy(msg.data, &data, sizeof(SensorData));
+    fileControle.send(msg);
 
     if (globalKernel->getMessageQueue().send(msg))
     {
@@ -100,6 +104,7 @@ void motion_sensor_task()
         msg.messageType = 103; // Type: mouvement
         msg.dataSize = sizeof(SensorData);
         std::memcpy(msg.data, &data, sizeof(SensorData));
+        fileControle.send(msg);
 
         if (globalKernel->getMessageQueue().send(msg))
         {
@@ -114,7 +119,7 @@ void logger_task()
 {
     Message msg;
 
-    if (globalKernel->getMessageQueue().tryReceive(msg))
+    while (globalKernel->getMessageQueue().tryReceive(msg))
     {
         messagesReceived++;
         SensorData *data = reinterpret_cast<SensorData *>(msg.data);
@@ -147,7 +152,7 @@ void controller_task()
 {
     Message msg;
 
-    if (globalKernel->getMessageQueue().tryReceive(msg))
+    while (fileControle.tryReceive(msg))
     {
         SensorData *data = reinterpret_cast<SensorData *>(msg.data);
 
